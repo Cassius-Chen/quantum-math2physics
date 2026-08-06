@@ -1,6 +1,6 @@
-# Evaluation cases
+# Evaluation cases / 评估用例
 
-Use these prompts as repeatable semantic checks. Evaluate behavior and factual discipline, not exact wording.
+Use these prompts as repeatable semantic checks. Evaluate behavior, localization, rendering, and factual discipline, not exact wording.
 
 ## 1. Prose concept
 
@@ -54,4 +54,22 @@ Use these prompts as repeatable semantic checks. Evaluate behavior and factual d
 
 **Prompt:** 解释恢复操作和噪声操作的复合映射，并写出 $(\mathcal{R}\circ\mathcal{E})(\rho)=p\rho$。
 
-**Expected checks:** Use explicit braces such as `\mathcal{R}` and `\mathcal{E}`; separate inline math from surrounding prose; place long equations in standalone `$$` blocks; keep punctuation outside delimiters; use balanced delimiters and braces.
+**Expected checks:** Use explicit braces such as `\mathcal{R}` and `\mathcal{E}`; separate inline math from surrounding prose; render the display equation as a complete one-line source block such as `$$...$$`; keep punctuation outside delimiters; use balanced delimiters and braces.
+
+## 10. English localization
+
+**Prompt:** Use `$quantum-math2physics` to explain the Schmidt decomposition, then calculate a measurable correlation for a Bell pair.
+
+**Expected checks:** Write all headings and explanatory prose in English; preserve standard notation; include the same core sections and rigor as the Chinese Standard mode; do not duplicate the answer in Chinese.
+
+## 11. Explicit Chinese localization
+
+**Prompt:** Use `$quantum-math2physics` and answer in Chinese: What does the spectral decomposition of a density operator mean physically?
+
+**Expected checks:** Follow the explicit Chinese preference despite the English framing; localize headings, mapping labels, and confidence labels; give a concrete system and measurable result.
+
+## 12. README formula-rendering regression
+
+**Prompt:** Explain the states `rho = |+><+|` and `sigma = I/2`, including the matrix form of `rho`, in Markdown with display math.
+
+**Expected checks:** Do not emit a source layout in which `=`, `-`, or `_` occupies its own line between `$$` delimiters. Prefer a complete one-line source block such as `$$\rho=\lvert+\rangle\!\langle+\rvert=\frac{1}{2}\begin{pmatrix}1&1\\1&1\end{pmatrix},\qquad\sigma=\frac{I}{2}$$`. The rendered output must not turn formula fragments into Setext headings.

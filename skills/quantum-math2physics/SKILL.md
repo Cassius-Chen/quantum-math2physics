@@ -1,6 +1,6 @@
 ---
 name: quantum-math2physics
-description: Explain quantum-related mathematical concepts from prose, symbols, LaTeX/Markdown, or equation images by mapping them to physical meaning, mathematical and physical properties, and a concrete quantum-system calculation. Use for requests about what a quantum formula means physically, how an abstract structure is realized in quantum mechanics, quantum information, condensed matter, or quantum field theory, or when ambiguous notation must be identified before explanation.
+description: Explain quantum-related mathematical concepts in English or Chinese from prose, symbols, LaTeX/Markdown, or equation images by mapping them to physical meaning, mathematical and physical properties, and a concrete quantum-system calculation. Use for English or Chinese requests about what a quantum formula means physically, how an abstract structure is realized in quantum mechanics, quantum information, condensed matter, or quantum field theory, or when ambiguous notation must be identified before explanation. 支持用中文或英文解释量子公式、数学结构、物理对应、具体量子系统计算及歧义符号。
 ---
 
 # QUANTUM: Math2Physics
@@ -9,7 +9,15 @@ description: Explain quantum-related mathematical concepts from prose, symbols, 
 
 Turn a quantum-related mathematical object into a rigorous, intuitive bridge from mathematics to physics. Separate formal facts, physical interpretation, model-dependent analogy, and speculation.
 
-Match the user's language and apparent level. Default to Chinese for Chinese requests. Introduce unfamiliar or consequential notation without re-explaining symbols the user clearly understands.
+Match the user's language and apparent level. Default to Chinese for Chinese requests and English for English requests. Introduce unfamiliar or consequential notation without re-explaining symbols the user clearly understands.
+
+## Select one output language
+
+- Write the complete answer in the user's language; do not repeat every paragraph in both languages.
+- For a mixed-language request, follow an explicit language preference. If none is given, use the language of the explanatory prose rather than the language of technical terms.
+- Localize headings, prose, mapping labels, confidence labels, and self-check questions. Preserve standard symbols, proper names, and conventional abbreviations such as POVM, KL, and CPTP.
+- When a translated term could be ambiguous, give the other-language term once in parentheses, then continue in the selected language.
+- Use the Chinese or English Standard answer structure below. Keep the same intellectual content and rigor in both languages.
 
 ## Parse the input and resolve ambiguity
 
@@ -28,14 +36,14 @@ Default to Markdown/LaTeX output. If the user requests a formula image, render a
 - Put spaces between inline math and surrounding Chinese or Latin text. Write `先应用 $\mathcal{E}$，再应用 $\mathcal{R}$` rather than attaching a delimiter directly to a word.
 - Use braces for command arguments: `\mathcal{R}`, `\mathbf{r}`, `\boldsymbol{\sigma}`, `\mathbb{Z}`, and `\mathrm{Tr}`. Avoid fragile forms such as `\mathcal R` or `\mathbf r`.
 - Keep sentence punctuation outside the math delimiters. Move a long expression or an expression at a fragile punctuation boundary into display math.
-- Put every display equation on its own lines with a blank line before and after:
+- Put a blank line before and after each display equation. For ordinary equations, keep the delimiters and complete TeX expression on one physical line so a non-math Markdown parser cannot reinterpret standalone `=`, `-`, or `_` lines as Markdown structure:
 
   ```markdown
-  $$
-  (\mathcal{R}\circ\mathcal{E})(\rho)=p\rho
-  $$
+  $$(\mathcal{R}\circ\mathcal{E})(\rho)=p\rho$$
   ```
 
+- If a long derivation genuinely needs source-level line breaks and the target supports GitHub-style math fences, use a `math` fence. Otherwise keep the TeX on one physical line and use an `aligned` or `gathered` environment for visual line breaks.
+- Never place a bare `=`, `-`, or `_` on its own Markdown source line inside `$$` delimiters. This is a rendering regression risk when math support is missing or runs after block parsing.
 - Do not split one inline formula across lines, wrap LaTeX in backticks when it should render, or mix `$...$` and `$$...$$` delimiters.
 - In Markdown tables, replace raw vertical bars inside formulas with `\lvert` and `\rvert` so they are not parsed as column separators.
 - Before answering, check balanced dollar delimiters, braces, `\left`/`\right` pairs, subscripts, superscripts, and command names.
@@ -103,7 +111,9 @@ If all relevant properties already have established correspondences, say so brie
 
 ## Standard answer structure
 
-Use localized headings. Concise answers may combine sections; Deep answers may add derivations and self-checks.
+Use the matching localized structure. Concise answers may combine sections; Deep answers may add derivations and self-checks.
+
+### Chinese
 
 ```markdown
 # [数学概念] → [物理概念]
@@ -132,6 +142,35 @@ Use localized headings. Concise answers may combine sections; Deep answers may a
 [问题和简短答案]
 ```
 
+### English
+
+```markdown
+# [Mathematical concept] → [Physical concept]
+
+## Core knowledge
+### Mathematical concept
+[Definition, equation, key notation, and assumptions]
+
+### Physical concept
+[Physical meaning, mapping mechanism, and mapping level]
+
+## Intuitive explanation
+[Intuition and the limits of any analogy]
+
+## Mathematical-to-physical property mapping
+| Mathematical property | Mathematical meaning | Physical counterpart | Mapping level and conditions |
+|---|---|---|---|
+
+## Concrete quantum-system example
+[System, mathematical realization, calculation, and measurable result]
+
+## Unmapped properties and possible new applications (only when relevant)
+[Search scope; hypothesis label; mechanism, obstacle, and falsifiable signal]
+
+## Self-check questions and answers (Deep or teaching mode)
+[Questions and short answers]
+```
+
 ## Final check
 
 - Confirm that the normalized formula and assumptions match the input.
@@ -139,4 +178,5 @@ Use localized headings. Concise answers may combine sections; Deep answers may a
 - Label mapping conditions and avoid false observability or novelty claims.
 - Include an actual calculation and measurable consequence.
 - Verify applicable units, normalization, positivity, Hermiticity, operator domains, and citations.
-- Check that every formula uses balanced delimiters, explicit command braces, and stable Markdown spacing.
+- Check that every formula uses balanced delimiters, explicit command braces, stable Markdown spacing, and no standalone Markdown-sensitive operator lines inside display delimiters.
+- Confirm that all headings and explanatory prose use one selected output language.

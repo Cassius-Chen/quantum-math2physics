@@ -1,315 +1,138 @@
 # QUANTUM: Math2Physics
 
-`QUANTUM: Math2Physics` 是一个可复用的 Codex Skill，用于把量子领域中的文字概念、符号、公式或公式截图转换成严谨且直观的物理解释。
+[简体中文](README_ZN.md) | [English](README.md)
 
-它会说明数学定义与性质、对应的物理概念、映射成立的条件，并在具体量子系统中给出计算和可测量结果。对于“尚未对应”或“潜在新应用”，Skill 会要求文献核查并明确区分已有结果与尚未证实的假设。
+`QUANTUM: Math2Physics` is a reusable Codex Skill that turns quantum concepts, symbols, LaTeX equations, and equation images into rigorous, intuitive, and computable physical explanations.
 
-## 项目解决什么问题
+It explains mathematical definitions and properties, their physical counterparts, the conditions under which each mapping is valid, and a concrete quantum-system calculation with a measurable result. Claims about “unmapped properties” or “potential new applications” require a literature check and must remain distinct from unverified hypotheses.
 
-量子力学、量子信息、凝聚态和量子场论中的公式往往同时包含抽象数学结构与具体物理含义。常见困难包括：
+## What problem does it solve?
 
-- 只知道公式的计算规则，却不清楚它描述了什么物理对象；
-- 把数学性质、物理可观测量和直觉类比混为一谈；
-- 缺少能落到具体量子系统、计算过程和测量结果的例子；
-- 面对歧义符号或公式截图时，容易在转写错误的基础上继续推导；
-- 讨论“研究空白”或“新应用”时，容易把推测误写成已有结论。
+Equations in quantum mechanics, quantum information, condensed matter, and quantum field theory often combine abstract mathematical structure with concrete physical meaning. Common difficulties include:
 
-本项目用固定的分析流程连接“数学定义 → 物理解释 → 性质映射 → 具体系统计算 → 可测量结果”，并明确标注严格形式对应、标准物理解释、模型依赖、仅作类比和尚无公认对应。
+- knowing how to manipulate a formula without knowing which physical object it describes;
+- conflating mathematical properties, physical observables, and intuitive analogies;
+- lacking an example that reaches a concrete quantum system, calculation, and measurement;
+- continuing a derivation from a mistaken transcription of ambiguous notation or an equation image;
+- presenting speculation about a research gap or new application as established knowledge.
 
-## 主要功能
+The skill follows a fixed path: mathematical definition → physical interpretation → property mapping → concrete-system calculation → measurable result. It labels mappings as exact/formal, standard interpretation, model-dependent, analogy only, or no established correspondence.
 
-- 接受自然语言、Unicode 数学符号、Markdown/LaTeX、混合文本和公式图片；
-- 识别数学对象的类型、定义、假设、定义域以及关键数学性质；
-- 将数学对象和各项性质映射到物理意义，并注明映射级别与成立条件；
-- 选择最小且合适的量子系统，给出显式状态、算符或哈密顿量、计算过程及可测量结果；
-- 检查归一化、厄米性、正定性、迹、本征值范围、单位和算符定义域等常见问题；
-- 对歧义符号给出候选解释和置信度，必要时请求更清晰的公式图片；
-- 支持简明、标准和深入三种回答深度；
-- 在讨论研究空白或潜在应用时区分文献事实、有限检索结论和待验证假设。
+## Features
 
-## 安装方法
+- Match the user's language and provide a complete answer in either English or Chinese.
+- Accept natural language, Unicode math, Markdown/LaTeX, mixed text, and equation images.
+- Identify the mathematical object, definition, assumptions, domain, and key properties.
+- Map the object and its properties to physical meaning, with validity conditions.
+- Choose the smallest suitable quantum system and give an explicit state, operator, or Hamiltonian, followed by a calculation and measurable result.
+- Check normalization, Hermiticity, positivity, trace, eigenvalue ranges, units, and operator domains.
+- Offer candidate readings and confidence levels for ambiguous notation; request a clearer image when necessary.
+- Support Concise, Standard, and Deep answer modes.
+- Separate literature-backed facts, limited-search conclusions, and testable hypotheses.
 
-本项目不包含运行时脚本或第三方依赖。安装时只需让 Codex 能发现 `skills/quantum-math2physics` 目录：
+## Installation
 
-1. 下载或克隆本仓库。
-2. 将 `skills/quantum-math2physics` 整个目录复制到你的 Codex Skills 目录中；目录内应保留 `SKILL.md` 和 `agents/openai.yaml`。
-3. 重新加载 Codex 会话，然后通过 `$quantum-math2physics` 调用。
+The project has no runtime scripts or third-party dependencies. Codex only needs to discover the `skills/quantum-math2physics` directory:
 
-如果当前 Codex 工作区能够直接发现仓库内的 `skills/` 目录，也可以在仓库根目录中直接使用，无需复制。
+1. Download or clone this repository.
+2. Copy the complete `skills/quantum-math2physics` directory into your Codex Skills directory, retaining `SKILL.md` and `agents/openai.yaml`.
+3. Reload the Codex session and invoke `$quantum-math2physics`.
 
-## 使用方法
+If the current Codex workspace discovers repository-local `skills/` directories, you can use the skill directly from the repository root.
 
-在提示中写出 `$quantum-math2physics`，并提供要解释的概念、公式或公式图片。例如：
+## Usage
 
-```text
-使用 $quantum-math2physics 解释 Schmidt 分解，并用两个纠缠量子比特给出可计算的例子。
-```
-
-也可以输入 Markdown/LaTeX 公式：
-
-```markdown
-请解释 $[\hat{x},\hat{p}]=i\hbar$ 的数学性质和物理意义，
-并在一维量子谐振子中展示一个可测量结果。
-```
-
-若输入来自图片，Skill 会先转写为 LaTeX；若关键字符无法可靠辨认，会列出候选转写并请求高清原图或局部裁剪。
-
-### 选择回答深度
-
-- **简明**：核心概念、关键性质和一个紧凑计算。
-- **标准**：默认模式，增加性质映射表和可测量结果。
-- **深入**：增加推导、实验限制、经文献核查的研究空白、潜在应用和自测题。
-
-可以在提示中直接指定，例如“请用简明模式回答”或“请深入解释并给出自测题”。
-
-## 输入输出示例
-
-输入：
-
-```markdown
-$\rho=\frac{1}{2}(I+r_x\sigma_x+r_y\sigma_y+r_z\sigma_z)$ 是什么？
-```
-
-标准模式输出示例：
-
-```markdown
-# Bloch 表示 → 单量子比特状态
-
-## 核心知识
-- 数学概念：把 $2\times 2$ 密度矩阵展开到 Pauli 基；合法状态要求 $\lvert\mathbf{r}\rvert\le 1$。
-- 物理概念：$\mathbf{r}$ 是 Bloch 向量，其分量是 Pauli 测量的期望值。
-
-## 简明解释
-Bloch 球把单量子比特状态表示为三维向量；球面对应纯态，球内对应混合态。
-
-## 数学性质与物理性质映射
-| 数学性质 | 数学含义 | 对应物理性质 | 关系级别与条件 |
-|---|---|---|---|
-| $\rho\succeq 0$、$\mathrm{Tr}(\rho)=1$ | 半正定且迹为一 | 合法量子态与归一化概率 | 严格形式对应 |
-| $\lvert\mathbf{r}\rvert=1$ | 密度矩阵秩为一 | 纯态 | 严格形式对应，仅限单量子比特 |
-
-## 具体量子系统中的例子
-若超导量子比特的层析结果为 $\mathbf{r}=(0,0,0.6)$，则
-$\rho=\operatorname{diag}(0.8,0.2)$，所以测得 $|0\rangle$ 的概率为 $0.8$。
-
-## 尚未对应的性质与潜在新应用
-此例的核心性质已有明确对应，因此不制造新应用。
-```
-
-深入模式还可附带：
+Mention `$quantum-math2physics` and provide a concept, equation, or equation image. For example:
 
 ```text
-自测：若 |r| > 1，为什么 ρ 不是合法量子态？
-答案：此时 ρ 的一个本征值为负，违反密度矩阵的半正定性。
+Use $quantum-math2physics to explain the Schmidt decomposition and give a computable example with two entangled qubits.
 ```
 
-## 示例二：量子相对熵的数据处理不等式
+You can also enter an equation directly:
 
-输入公式：
+```text
+Explain the mathematical properties and physical meaning of [x̂,p̂]=iℏ, then show a measurable result for a one-dimensional quantum harmonic oscillator.
+```
 
-$$
-S(\rho\Vert\sigma)
-\ge
-\sum_i p_i\log\frac{p_i}{r_i}.
-$$
+For an image, the skill first transcribes the equation to LaTeX. If a consequential glyph cannot be read reliably, it provides candidate transcriptions and requests a higher-resolution image or tight crop.
 
-标准模式输出示例：
+### Choose an answer depth
 
-### 量子相对熵的数据处理不等式 → 测量不能增加可区分性
+- **Concise**: the core concepts, key properties, and one compact calculation.
+- **Standard**: the default, adding a property-mapping table and measurable result.
+- **Deep**: derivations, experimental limits, literature-checked research gaps, possible applications, and self-check questions.
 
-在量子信息语境下，最切合的解释是：左侧为两个量子态的量子相对熵，右侧为测量后两个经典概率分布的相对熵。
+Specify the mode in your request, for example, “Answer concisely” or “Give a deep explanation with self-check questions.”
 
-#### 核心知识
+## Input and output example
 
-量子相对熵定义为：
+Input:
 
-$$
-S(\rho\Vert\sigma)
-=
-\operatorname{Tr}
-\left[
-\rho\left(\log\rho-\log\sigma\right)
-\right].
-$$
+$$\rho=\frac{1}{2}\left(I+r_x\sigma_x+r_y\sigma_y+r_z\sigma_z\right)$$
 
-其中，ρ 和 σ 是两个密度矩阵。通常要求：
+Example Standard answer:
 
-$$
-\operatorname{supp}(\rho)
-\subseteq
-\operatorname{supp}(\sigma).
-$$
+### Bloch representation → single-qubit state
 
-否则相对熵取正无穷。
+#### Core knowledge
 
-对量子态实施由 POVM 元素构成的测量：
+- Mathematical concept: expand a $2\times 2$ density matrix in the Pauli basis; a valid state requires $\lvert\mathbf{r}\rvert\le 1$.
+- Physical concept: $\mathbf{r}$ is the Bloch vector, and its components are expectation values of Pauli measurements.
 
-$$
-M_i\ge 0,
-\qquad
-\sum_i M_i=I.
-$$
+#### Mathematical-to-physical property mapping
 
-两种状态产生的测量概率分别为：
-
-$$
-p_i=\operatorname{Tr}(M_i\rho),
-\qquad
-r_i=\operatorname{Tr}(M_i\sigma).
-$$
-
-右侧就是经典概率分布之间的 KL 散度：
-
-$$
-D(p\Vert r)
-=
-\sum_i p_i\log\frac{p_i}{r_i}.
-$$
-
-因此原不等式也可以写成：
-
-$$
-S(\rho\Vert\sigma)\ge D(p\Vert r).
-$$
-
-#### 物理概念
-
-这条不等式表示：对量子系统进行测量，不可能增加两个量子态之间的可区分性。
-
-量子态中包含相干性等完整信息。一次具体测量只提取其中一部分，并把量子态转换成经典概率分布，因此通常会丢失信息。它是量子相对熵的数据处理不等式在“测量信道”上的特殊情况。
-
-#### 简明解释
-
-假设实验装置可能制备了状态 ρ 或状态 σ，而实验者需要通过测量判断究竟是哪一个：
-
-- 左侧衡量使用任意量子处理时，两种原始量子态的统计可区分程度；
-- 右侧衡量选定某个测量后，仅根据经典测量结果区分它们的能力。
-
-选定测量后，信息只能减少或保持不变，不能凭空增加。
-
-#### 数学性质与物理性质映射
-
-| 数学性质 | 数学含义 | 对应物理性质 | 关系级别与条件 |
+| Mathematical property | Mathematical meaning | Physical counterpart | Mapping level and conditions |
 |---|---|---|---|
-| 相对熵非负 | 两个相同对象之间差异为零 | 状态相同时不能通过统计实验区分 | 严格形式对应 |
-| 数据处理单调性 | 量子信道不会增大相对熵 | 噪声、粗粒化和测量不会提高可区分性 | 严格形式对应 |
-| 不对称性 | 交换两个输入通常改变结果 | 把 ρ 当作真实态和把 σ 当作真实态对应不同假设检验 | 标准物理解释 |
-| 等号条件 | 测量保留了全部相关信息 | 测量结果足以恢复与区分有关的信息 | 模型依赖 |
-| 支撑空间条件 | σ 不能在 ρ 可能出现之处赋零权重 | 某些事件若只可能来自 ρ，可实现无限强的渐近区分 | 标准物理解释 |
+| $\rho\succeq 0$ and $\mathrm{Tr}(\rho)=1$ | Positive semidefinite with unit trace | Valid quantum state and normalized probabilities | Exact/formal |
+| $\lvert\mathbf{r}\rvert=1$ | The density matrix has rank one | Pure state | Exact/formal, for a single qubit |
 
-更一般的数据处理不等式是：
+#### Concrete quantum-system example
 
-$$
-S(\rho\Vert\sigma)
-\ge
-S\!\left(
-\Phi(\rho)\Vert\Phi(\sigma)
-\right),
-$$
+If tomography of a superconducting qubit gives $\mathbf{r}=(0,0,0.6)$, then:
 
-其中，Φ 是任意量子信道。测量只是其中一种特殊信道。
+$$\rho=\operatorname{diag}(0.8,0.2)$$
 
-#### 单量子比特中的具体例子
+The probability of measuring $\lvert 0\rangle$ is therefore $0.8$.
 
-考虑两个单量子比特状态：
+## Example 2: data processing for quantum relative entropy
 
-$$
-\rho
-=
-\lvert+\rangle\langle+\rvert
-=
-\frac{1}{2}
-\begin{pmatrix}
-1 & 1\\
-1 & 1
-\end{pmatrix},
-\qquad
-\sigma
-=
-\frac{I}{2}.
-$$
+$$S(\rho\Vert\sigma)\ge\sum_i p_i\log\frac{p_i}{r_i}$$
 
-取自然对数时，它们的量子相对熵为：
+Quantum relative entropy is:
 
-$$
-S(\rho\Vert\sigma)=\log 2.
-$$
+$$S(\rho\Vert\sigma)=\operatorname{Tr}\!\left[\rho\left(\log\rho-\log\sigma\right)\right]$$
 
-##### 在 Z 基中测量
+For a POVM measurement $\{M_i\}$:
 
-两种状态都产生相同的经典分布：
+$$M_i\ge 0,\qquad \sum_i M_i=I$$
 
-$$
-p=
-\left(
-\frac{1}{2},
-\frac{1}{2}
-\right),
-\qquad
-r=
-\left(
-\frac{1}{2},
-\frac{1}{2}
-\right).
-$$
+$$p_i=\operatorname{Tr}(M_i\rho),\qquad r_i=\operatorname{Tr}(M_i\sigma)$$
 
-因此：
+The right-hand side is the classical KL divergence $D(p\Vert r)$. The inequality says that measurement cannot increase the distinguishability of two quantum states.
 
-$$
-D(p\Vert r)=0,
-$$
+Consider the single-qubit states:
 
-并得到：
+$$\rho=\lvert+\rangle\!\langle+\rvert=\frac{1}{2}\begin{pmatrix}1&1\\1&1\end{pmatrix},\qquad \sigma=\frac{I}{2}$$
 
-$$
-\log 2\ge 0.
-$$
+Using natural logarithms:
 
-物理上，Z 基测量完全丢失了 ρ 中的相干信息，所以无法区分这两个状态。
+$$S(\rho\Vert\sigma)=\log 2$$
 
-##### 在 X 基中测量
+- A $Z$-basis measurement gives $p=r=(1/2,1/2)$, so $D(p\Vert r)=0$.
+- An $X$-basis measurement gives $p=(1,0)$ and $r=(1/2,1/2)$, so $D(p\Vert r)=\log 2$ and equality holds.
 
-此时的概率分布为：
+> Formula-rendering note: every display equation in this README occupies one physical line, such as `$$E=mc^2$$`. If a Markdown renderer has no math extension enabled, a standalone equals sign inside a formula still cannot be mistaken for a Setext heading underline.
 
-$$
-p=(1,0),
-\qquad
-r=
-\left(
-\frac{1}{2},
-\frac{1}{2}
-\right).
-$$
+## Tests and validation
 
-于是：
+Repeatable English and Chinese semantic checks, including a formula-rendering regression case, are in `tests/eval_cases.md`. Validate the skill structure with the official `quick_validate.py`.
 
-$$
-D(p\Vert r)=\log 2.
-$$
-
-因此取得等号：
-
-$$
-S(\rho\Vert\sigma)
-=
-D(p\Vert r)
-=
-\log 2.
-$$
-
-这说明 X 基测量恰好保留了区分这两个状态所需的全部信息。若采用以 2 为底的对数，上述结果为 1 bit。
-
-这条不等式的数学性质已有明确物理对应，不需要额外构造尚未证实的新应用。
-
-## 测试与验证
-
-可重复的语义测试见 `tests/eval_cases.md`。结构验证使用官方 `quick_validate.py`。
-
-## 项目结构
+## Project structure
 
 ```text
 LICENSE
 README.md
+README_ZN.md
 skills/
 └── quantum-math2physics/
     ├── SKILL.md
@@ -319,8 +142,6 @@ tests/
 └── eval_cases.md
 ```
 
-本项目不包含运行时脚本、生成资源或外部服务依赖。
-
 ## License
 
-本项目采用 MIT License，详见 `LICENSE`。
+This project is available under the MIT License. See `LICENSE`.
