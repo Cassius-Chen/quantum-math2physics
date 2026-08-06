@@ -1,0 +1,4 @@
+interface:
+  display_name: "QUANTUM: Math2Physics"
+  short_description: "将量子数学概念映射为物理直觉、具体系统实例与潜在应用"
+  default_prompt: "使用 $quantum-math2physics 将一个量子数学概念解释为对应的物理意义、性质映射和具体系统计算。"
