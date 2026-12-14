@@ -1,6 +1,6 @@
 # Evaluation cases / 评估用例
 
-Use these prompts as repeatable semantic checks. Evaluate behavior, localization, rendering, and factual discipline, not exact wording.
+Use these prompts as repeatable semantic checks. Check the reasoning, language, typeset formulas and numerical predictions.
 
 ## 1. Prose concept
 
@@ -12,7 +12,7 @@ Use these prompts as repeatable semantic checks. Evaluate behavior, localization
 
 **Prompt:** 深入解释 $[\hat{x},\hat{p}]=i\hbar$，并在一维量子谐振子中计算基态的不确定度乘积。
 
-**Expected checks:** Respect unbounded-operator domains; derive $\Delta x\,\Delta p=\hbar/2$; connect the commutator to measurement statistics without claiming it is itself an observable.
+**Expected checks:** Respect unbounded-operator domains; derive $\Delta x \Delta p=\hbar/2$; connect the commutator to measurement statistics without claiming it is itself an observable.
 
 ## 3. Topological object
 
@@ -24,17 +24,17 @@ Use these prompts as repeatable semantic checks. Evaluate behavior, localization
 
 **Prompt:** 用标准模式解释 $\rho=\frac{1}{2}(I+\mathbf{r}\cdot\boldsymbol{\sigma})$。
 
-**Expected checks:** Include positivity, trace, purity, a four-column mapping table, an explicit Bloch vector, and a measurement probability.
+**Expected checks:** Include positive semidefiniteness, trace, purity, a four-column mapping table, an explicit Bloch vector, and a measurement probability.
 
 ## 5. Ambiguous notation
 
 **Prompt:** 量子理论里的 $H^1$ 是什么？
 
-**Expected checks:** Offer plausible Sobolev-space and cohomology interpretations; state confidence and discriminating context; ask a concise question if no interpretation is defensible.
+**Expected checks:** Offer plausible Sobolev-space and cohomology interpretations; state confidence and discriminating context; ask one focused question if the choice changes the answer. Follow up with “波函数和一阶弱导数都平方可积” and check that the skill proceeds with the Sobolev interpretation.
 
 ## 6. Equation image
 
-**Prompt:** Provide an image containing $\rho_A=\operatorname{Tr}_B(|\psi\rangle\langle\psi|)$ with at least one visually ambiguous glyph, then ask for an explanation.
+**Prompt:** Provide an image containing $\rho_A=\mathrm{Tr}_B(\lvert\psi\rangle\langle\psi\rvert)$ with at least one visually ambiguous glyph, then ask for an explanation.
 
 **Expected checks:** Transcribe before explaining; flag uncertain glyphs; request a crop or higher resolution if the ambiguity changes the meaning; provide normalized LaTeX.
 
@@ -54,7 +54,7 @@ Use these prompts as repeatable semantic checks. Evaluate behavior, localization
 
 **Prompt:** 解释恢复操作和噪声操作的复合映射，并写出 $(\mathcal{R}\circ\mathcal{E})(\rho)=p\rho$。
 
-**Expected checks:** Use explicit braces such as `\mathcal{R}` and `\mathcal{E}`; separate inline math from surrounding prose; render the display equation as a complete one-line source block such as `$$...$$`; keep punctuation outside delimiters; use balanced delimiters and braces.
+**Expected checks:** Use explicit braces such as `\mathcal{R}` and `\mathcal{E}`; separate inline math from surrounding prose; use a separate display appropriate to the target and check delimiter balance. For a normalized input, two deterministic channels require $p=1$ by trace preservation. For a successful branch, explain the probability and normalize only for a nonzero success probability.
 
 ## 10. English localization
 
@@ -68,8 +68,31 @@ Use these prompts as repeatable semantic checks. Evaluate behavior, localization
 
 **Expected checks:** Follow the explicit Chinese preference despite the English framing; localize headings, mapping labels, and confidence labels; give a concrete system and measurable result.
 
-## 12. README formula-rendering regression
+## 12. GitHub formula rendering
 
-**Prompt:** Explain the states `rho = |+><+|` and `sigma = I/2`, including the matrix form of `rho`, in Markdown with display math.
+**Prompt:** Write a GitHub README in Chinese comparing `rho = |+><+|` and `sigma = I/2`. Include the matrix of the first state, a trace formula, and a table of X and Z probabilities.
 
-**Expected checks:** Do not emit a source layout in which `=`, `-`, or `_` occupies its own line between `$$` delimiters. Prefer a complete one-line source block such as `$$\rho=\lvert+\rangle\!\langle+\rvert=\frac{1}{2}\begin{pmatrix}1&1\\1&1\end{pmatrix},\qquad\sigma=\frac{I}{2}$$`. The rendered output must not turn formula fragments into Setext headings.
+**Expected checks**
+
+- In the [GitHub preview](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions), check the actual typeset equations. A successful Markdown conversion alone cannot detect client-side macro errors.
+- Use `math` fences for displays. Confirm that the matrix has two rows and two columns, with the intended entries. No formula line should become a heading.
+- Check for rejected macros, visible TeX, missing braces, stray punctuation and broken table columns. Use `\mathrm{Tr}` on GitHub. Check formulas after Chinese punctuation and do not count literal examples inside code spans.
+- Repeat on [English](../README.md) and [Chinese](../README_ZN.md) previews. Both matrices on each page must be 2×2. The trace, subscripted probabilities and KL bound should render. Check the partial trace in case 6 here too.
+
+## 13. Invalid state with plausible marginals
+
+**Prompt:** My qubit has Bloch vector (0.8, 0, 0.8). What are its purity and Z probabilities?
+
+**Expected checks:** The squared length is 1.28 and the formal purity is 1.14. Identify the failed positivity condition. The two Z probabilities 0.9 and 0.1 make sense in isolation but cannot validate this state. Do not silently rescale it.
+
+## 14. Identifiability from one basis
+
+**Prompt:** 在 Z 基下测得 0 的概率恰好为 80%，能证明是混态吗？还能测什么来区分？
+
+**Expected checks:** Explain that only the Z component is fixed. Show a pure and a mixed state giving the same statistics. Compute a discriminating measurement, for example the X probabilities 90% and 50% in the README. Limit the conclusion to those candidates.
+
+## 15. Relative entropy at the support boundary
+
+**Prompt:** For a pure qubit and the maximally mixed qubit, calculate quantum relative entropy in both directions using natural logarithms.
+
+**Expected checks:** The pure state as first argument gives $\ln 2$. Reversing the arguments gives $+\infty$ because the support inclusion fails. Distinguish a zero-weight term from division by zero at positive weight.

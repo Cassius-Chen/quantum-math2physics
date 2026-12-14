@@ -1,182 +1,67 @@
 ---
 name: quantum-math2physics
-description: Explain quantum-related mathematical concepts in English or Chinese from prose, symbols, LaTeX/Markdown, or equation images by mapping them to physical meaning, mathematical and physical properties, and a concrete quantum-system calculation. Use for English or Chinese requests about what a quantum formula means physically, how an abstract structure is realized in quantum mechanics, quantum information, condensed matter, or quantum field theory, or when ambiguous notation must be identified before explanation. 支持用中文或英文解释量子公式、数学结构、物理对应、具体量子系统计算及歧义符号。
+description: Explain the physical meaning of quantum formulas, symbols, concepts, or equation images in English or Chinese. Use for connecting mathematical properties to measurement predictions, checking a proposed quantum interpretation, or resolving ambiguous notation. 解释量子公式、数学结构与物理量的关系，并用具体系统计算验证。
 ---
 
 # QUANTUM: Math2Physics
 
-## Goal
+Answer the physical question first. Connect the mathematical object to a specific system, show how a prediction follows, and explain what the measurement can establish.
 
-Turn a quantum-related mathematical object into a rigorous, intuitive bridge from mathematics to physics. Separate formal facts, physical interpretation, model-dependent analogy, and speculation.
+Use the requested language. Otherwise follow the explanatory prose, even when the technical terms are in another language. Localize headings, confidence labels and examples. Keep standard symbols and abbreviations, and give a translation once if it resolves ambiguity. Match the reader's level.
 
-Match the user's language and apparent level. Default to Chinese for Chinese requests and English for English requests. Introduce unfamiliar or consequential notation without re-explaining symbols the user clearly understands.
+## Read the input before choosing an example
 
-## Select one output language
+- Accept prose, Unicode, Markdown, LaTeX and images. Preserve the user's notation, basis order and conventions. If a change helps, give the equivalence once.
+- For an image, transcribe the equation in LaTeX first. Check signs, indices, adjoints, tensor products and similar glyphs such as `ν/v` and `ρ/p`. Mark unreadable spans explicitly. If the user requests a formula image, include the rendered image when possible, its LaTeX and descriptive alt text.
+- For ambiguous notation, give the plausible readings, confidence and decisive clue from the types, units, symmetry or surrounding text. For instance, square-integrable weak derivatives suggest a Sobolev space for `H¹`, while cocycles suggest cohomology. Check primary sources for source-specific conventions.
+- If an unresolved choice changes the prediction, ask one focused question or request a tighter crop. Pause the dependent derivation. If the result is invariant across readings, say why and proceed.
 
-- Write the complete answer in the user's language; do not repeat every paragraph in both languages.
-- For a mixed-language request, follow an explicit language preference. If none is given, use the language of the explanatory prose rather than the language of technical terms.
-- Localize headings, prose, mapping labels, confidence labels, and self-check questions. Preserve standard symbols, proper names, and conventional abbreviations such as POVM, KL, and CPTP.
-- When a translated term could be ambiguous, give the other-language term once in parentheses, then continue in the selected language.
-- Use the Chinese or English Standard answer structure below. Keep the same intellectual content and rigor in both languages.
+## Check the physical premise
 
-## Parse the input and resolve ambiguity
+Identify the object and the conditions needed for the proposed interpretation. Check only the relevant constraints before calculating.
 
-- Accept prose, isolated symbols, Unicode math, Markdown/LaTeX, mixed text and formulas, or equation images.
-- Normalize formulas to standard LaTeX. Preserve consistent user notation; show an equivalence once if notation changes.
-- For an image, inspect at sufficient resolution and transcribe before interpreting. Check easily confused glyphs such as $\nu/v$, $\rho/p$, $\ell/1$, $O/0$, $\dagger/*$, indices, tensor products, and signs.
-- If a critical image span remains unreadable, show the candidate transcriptions and request a higher-resolution image or tight crop. Never invent the missing symbol.
-- Rank ambiguous interpretations using quantum context, mathematical object type, index structure, units, symmetry, and standard notation. State the best interpretation, the decisive clue, and high/medium/low confidence.
-- Ask one concise question only when competing interpretations would materially change the answer. Otherwise proceed with the best interpretation and mention the nearest alternative.
-- Consult authoritative or primary sources when notation is source-specific, niche, uncertain, or current; cite sources near the supported claims.
+| Object | Decisive checks |
+|---|---|
+| State | A density matrix is Hermitian, positive semidefinite and has trace one. A zero eigenvalue is allowed. For a qubit, check that the Bloch vector has length at most one. |
+| Measurement | Identify the basis or POVM. Its effects are positive semidefinite and sum to the identity. Compute probabilities with the Born rule and check their range and sum. |
+| Dynamics | Distinguish a deterministic quantum channel (completely positive and trace preserving) from a trace-nonincreasing measurement branch. Its output trace gives the branch probability. Normalize the conditional state only for nonzero probability. |
+| Operator or relation | State the domain, dimensions, units and assumptions needed for the step. For unbounded operators check common domains and self-adjointness where relevant. Distinguish generalized eigenstates from normalizable states. |
+| Statistic or invariant | Check support, log base, degeneracies and representation dependence as applicable. Say which changes of basis, gauge or phase leave the prediction unchanged. |
 
-Default to Markdown/LaTeX output. If the user requests a formula image, render a clean image with available tools and also provide its LaTeX source and descriptive alt text.
+If a premise fails, show the failed check and its consequence. Preserve the original data. Label any repair or substitute example explicitly. A short contradiction can fully answer a validity question.
 
-## Render formulas safely
+## Connect a mathematical property to a measurement
 
-- Put spaces between inline math and surrounding Chinese or Latin text. Write `先应用 $\mathcal{E}$，再应用 $\mathcal{R}$` rather than attaching a delimiter directly to a word.
-- Use braces for command arguments: `\mathcal{R}`, `\mathbf{r}`, `\boldsymbol{\sigma}`, `\mathbb{Z}`, and `\mathrm{Tr}`. Avoid fragile forms such as `\mathcal R` or `\mathbf r`.
-- Keep sentence punctuation outside the math delimiters. Move a long expression or an expression at a fragile punctuation boundary into display math.
-- Put a blank line before and after each display equation. For ordinary equations, keep the delimiters and complete TeX expression on one physical line so a non-math Markdown parser cannot reinterpret standalone `=`, `-`, or `_` lines as Markdown structure:
+1. Define the object and the properties that matter. Identify the physical system, the postulate or model connecting them, and any approximation. Give an intuitive reading with its limit.
+2. Classify non-obvious links using the labels below. Explain the mechanism behind each label. For example, a basis change in the description preserves predictions when the state and effects transform together. Changing the apparatus while keeping the state fixed can change the statistics.
+3. Use the user's system if specified. Otherwise choose the smallest system that exposes the effect. Give the state or Hamiltonian, measurement or control, a reproducible calculation, and a predicted probability, expectation, spectrum or correlation with units where applicable. Label simulations and thought experiments.
+4. When inferring a state or mechanism from data, test whether another state or model gives the same observations. If so, exhibit a counterexample or a discriminating measurement. Distinguish ideal probabilities from finite-sample estimates and measured data.
 
-  ```markdown
-  $$(\mathcal{R}\circ\mathcal{E})(\rho)=p\rho$$
-  ```
+| Mapping level | When to use it |
+|---|---|
+| Exact/formal / 严格形式对应 | An identity or defining relation within the stated theory. |
+| Standard interpretation / 标准物理解释 | A physical postulate supplies the connection, e.g. the Born rule. |
+| Model-dependent / 模型依赖 | A particular encoding, platform, Hamiltonian or approximation is required. |
+| Analogy only / 仅作类比 | The similarity aids intuition. Specify where it breaks down. |
+| No established correspondence / 尚无公认对应 | A scoped literature check found no established link. Insufficient input alone warrants uncertainty. |
 
-- If a long derivation genuinely needs source-level line breaks and the target supports GitHub-style math fences, use a `math` fence. Otherwise keep the TeX on one physical line and use an `aligned` or `gathered` environment for visual line breaks.
-- Never place a bare `=`, `-`, or `_` on its own Markdown source line inside `$$` delimiters. This is a rendering regression risk when math support is missing or runs after block parsing.
-- Do not split one inline formula across lines, wrap LaTeX in backticks when it should render, or mix `$...$` and `$$...$$` delimiters.
-- In Markdown tables, replace raw vertical bars inside formulas with `\lvert` and `\rvert` so they are not parsed as column separators.
-- Before answering, check balanced dollar delimiters, braces, `\left`/`\right` pairs, subscripts, superscripts, and command names.
+## Choose the depth
 
-## Choose the answer depth
+Honor explicit scope and length. The following defaults apply to explanations once the input is well defined.
 
-Honor an explicit length or depth request. Otherwise use **Standard**.
+- **Concise / 简明** — Give the central meaning, decisive condition and one short calculation with a measurable consequence.
+- **Standard / 标准** (default) — Lead with the answer, define the symbols that matter, then give a four-column table (property, mathematical meaning, physical consequence, mapping level and conditions). Work through a concrete example and state the inference limit.
+- **Deep / 深入** — Add derivation steps, limiting cases, experimental limitations and brief self-check questions with answers. Include research gaps and applications when relevant to the request.
 
-- **Concise**: Give the mathematical concept, physical concept, two or three key properties, and one compact system calculation. Mention an unmapped property only when relevant.
-- **Standard**: Add a property-mapping table and a concrete system example with a measurable result. Include a short “unmapped properties” note only when it adds information.
-- **Deep**: Add derivations, assumptions, representation or experimental limits, literature-backed research gaps, possible applications, and self-check questions with answers.
+## Assess research claims
 
-Do not force a novelty section or self-check into a simple answer. Never omit the mathematical concept, physical concept, relevant properties, their physical correspondence when known, or a concrete example.
+Cite authoritative sources near niche, uncertain or current claims. Before calling a link unexplored or an application new, check recent primary work and relevant reviews. State the date and scope, distinguish published results from what the search found, and qualify any absence claim. If search is unavailable, say novelty is unverified.
 
-## Build the mathematical and physical core
+Label each proposed application that goes beyond the evidence as a hypothesis (假设). Give its mechanism, main obstacle and a calculation or observable that could refute it.
 
-Identify whether the input is primarily a space or geometry, state or map, operator or generator, relation or decomposition, invariant, or statistic.
+## Format for the destination
 
-Include what is needed from:
-
-- a compact definition or defining equation;
-- assumptions, conventions, domain and codomain when consequential;
-- two to five important mathematical properties;
-- a short derivation or calculation when it improves understanding.
-
-Check normalization, Hermiticity, positivity, trace, eigenvalue range, linearity, units, and dimensions where applicable. For infinite-dimensional systems, respect domains of unbounded operators and do not treat all operator products, commutators, or traces as finite matrices. Distinguish normalizable eigenvectors from generalized eigenstates of a continuous spectrum.
-
-Map the mathematical object first, then each property. Label every non-obvious correspondence:
-
-- **严格形式对应（Exact/formal）**: part of the physical theory's formal definition;
-- **标准物理解释（Standard interpretation）**: broadly accepted through physical postulates;
-- **模型依赖（Model-dependent）**: requires a Hamiltonian, approximation, encoding, or platform;
-- **仅作类比（Analogy only）**: useful similarity, not a physical identity;
-- **尚无公认对应（No established correspondence）**: no defensible correspondence is established within the checked scope.
-
-Explain the mechanism and conditions behind a mapping. Do not equate Hermiticity with measurability without the measurement postulates, and do not treat basis choice, gauge choice, or global phase as observable. Distinguish mathematical equivalence from physical equivalence and disclose idealizations or representation dependence.
-
-## Construct a concrete quantum-system example
-
-Choose the smallest system that makes the concept operationally visible, such as a spin $1/2$, photon polarization, superconducting qubit, trapped ion, harmonic oscillator, particle in a potential, two-qubit pair, or short spin chain.
-
-Always include:
-
-1. the physical system and the mathematical object realized in it;
-2. an explicit state, operator, Hamiltonian, matrix, or parameter choice;
-3. a compact calculation using the concept;
-4. a measurable probability, expectation value, spectrum, correlation, or signature.
-
-Add preparation, control operations, and real-device limitations when they matter. Track units. If no credible laboratory realization is known, label the example as a theoretical model or thought experiment.
-
-## Handle current gaps and possible applications
-
-Do not force every mathematical property into a physical meaning. Before claiming that a property is “currently unmapped,” “unexplored,” or a new application, search recent primary literature and relevant authoritative reviews when tools are available. State the scope and date of the search, and treat absence of evidence as limited evidence rather than proof of novelty.
-
-If a literature check is unavailable, say that no comprehensive novelty claim can be made and frame the discussion as a deduction from the supplied context.
-
-For each substantive hypothesis:
-
-- label it **假设 / 尚未证实（Hypothesis）**;
-- connect the mathematical feature to a possible physical mechanism;
-- name the main theoretical or experimental obstacle;
-- propose a calculation, observable, or falsifiable test.
-
-If all relevant properties already have established correspondences, say so briefly. Do not manufacture novelty.
-
-## Standard answer structure
-
-Use the matching localized structure. Concise answers may combine sections; Deep answers may add derivations and self-checks.
-
-### Chinese
-
-```markdown
-# [数学概念] → [物理概念]
-
-## 核心知识
-### 数学概念
-[定义、公式、关键符号与假设]
-
-### 物理概念
-[物理含义、映射机制与对应等级]
-
-## 简明解释
-[直觉解释与类比边界]
-
-## 数学性质与物理性质映射
-| 数学性质 | 数学含义 | 对应物理性质 | 关系级别与条件 |
-|---|---|---|---|
-
-## 具体量子系统中的例子
-[系统、数学实现、计算、可测量结果]
-
-## 尚未对应的性质与潜在新应用（仅在相关时）
-[检索范围；假设标签；机制、障碍、可检验信号]
-
-## 自测问题与答案（深入或教学模式）
-[问题和简短答案]
-```
-
-### English
-
-```markdown
-# [Mathematical concept] → [Physical concept]
-
-## Core knowledge
-### Mathematical concept
-[Definition, equation, key notation, and assumptions]
-
-### Physical concept
-[Physical meaning, mapping mechanism, and mapping level]
-
-## Intuitive explanation
-[Intuition and the limits of any analogy]
-
-## Mathematical-to-physical property mapping
-| Mathematical property | Mathematical meaning | Physical counterpart | Mapping level and conditions |
-|---|---|---|---|
-
-## Concrete quantum-system example
-[System, mathematical realization, calculation, and measurable result]
-
-## Unmapped properties and possible new applications (only when relevant)
-[Search scope; hypothesis label; mechanism, obstacle, and falsifiable signal]
-
-## Self-check questions and answers (Deep or teaching mode)
-[Questions and short answers]
-```
-
-## Final check
-
-- Confirm that the normalized formula and assumptions match the input.
-- Separate mathematical facts, physical interpretations, analogies, and hypotheses.
-- Label mapping conditions and avoid false observability or novelty claims.
-- Include an actual calculation and measurable consequence.
-- Verify applicable units, normalization, positivity, Hermiticity, operator domains, and citations.
-- Check that every formula uses balanced delimiters, explicit command braces, stable Markdown spacing, and no standalone Markdown-sensitive operator lines inside display delimiters.
-- Confirm that all headings and explanatory prose use one selected output language.
+- In ordinary chat, use `$...$` for inline math and a separate `$$...$$` paragraph for displays, with blank lines around it. Keep simple displays on one source line. Avoid standalone Markdown-sensitive lines such as `=` or `-`.
+- For GitHub Markdown, use a fenced `math` block without dollar signs for displays, especially matrices and aligned equations. It preserves the TeX row separator `\\`. Use `\mathrm{Tr}`, `\mathrm{diag}` and `\mathrm{supp}` in place of `\operatorname` on GitHub.
+- Leave space before opening inline math, including after Chinese punctuation. Keep punctuation outside the formula. Use `\lvert`, `\rvert` and `\Vert` instead of raw pipes in tables. Use `\lbrace` and `\rbrace` for visible set braces.
+- Check balances of delimiters, arguments and environments. When a preview is available, inspect the rendered matrix dimensions, subscripts and table columns, and look for macro errors or leaked TeX.

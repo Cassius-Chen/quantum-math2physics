@@ -1,4 +1,4 @@
 interface:
   display_name: "QUANTUM: Math2Physics"
-  short_description: "Bilingual quantum math-to-physics explanations | 中英双语量子数学物理解析"
-  default_prompt: "Use $quantum-math2physics to explain a quantum mathematical concept in my language, with its physical mapping and a concrete calculation. / 请用我的语言解释量子数学概念、物理映射和具体计算。"
+  short_description: "Quantum formulas and measurement predictions | 从量子公式推导测量结果"
+  default_prompt: "Use $quantum-math2physics to explain this quantum concept in my language and calculate what a measurement would show."

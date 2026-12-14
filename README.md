@@ -1,147 +1,123 @@
 # QUANTUM: Math2Physics
 
-[简体中文](README_ZN.md) | [English](README.md)
+[简体中文](README_ZN.md) · **English**
 
-`QUANTUM: Math2Physics` is a reusable Codex Skill that turns quantum concepts, symbols, LaTeX equations, and equation images into rigorous, intuitive, and computable physical explanations.
+**If a qubit yields 0 with probability 80% in the Z basis, must it be mixed?** No. A pure state and a mixed state can have identical Z statistics. Measuring in the X basis can distinguish these two candidates.
 
-It explains mathematical definitions and properties, their physical counterparts, the conditions under which each mapping is valid, and a concrete quantum-system calculation with a measurable result. Claims about “unmapped properties” or “potential new applications” require a literature check and must remain distinct from unverified hypotheses.
+`$quantum-math2physics` is a bilingual Codex skill that connects quantum formulas, abstract concepts and equations in images to measurement outcomes. It explains which assumptions a calculation needs, what it predicts and what the data leave open.
 
-## What problem does it solve?
-
-Equations in quantum mechanics, quantum information, condensed matter, and quantum field theory often combine abstract mathematical structure with concrete physical meaning. Common difficulties include:
-
-- knowing how to manipulate a formula without knowing which physical object it describes;
-- conflating mathematical properties, physical observables, and intuitive analogies;
-- lacking an example that reaches a concrete quantum system, calculation, and measurement;
-- continuing a derivation from a mistaken transcription of ambiguous notation or an equation image;
-- presenting speculation about a research gap or new application as established knowledge.
-
-The skill follows a fixed path: mathematical definition → physical interpretation → property mapping → concrete-system calculation → measurable result. It labels mappings as exact/formal, standard interpretation, model-dependent, analogy only, or no established correspondence.
-
-## Features
-
-- Match the user's language and provide a complete answer in either English or Chinese.
-- Accept natural language, Unicode math, Markdown/LaTeX, mixed text, and equation images.
-- Identify the mathematical object, definition, assumptions, domain, and key properties.
-- Map the object and its properties to physical meaning, with validity conditions.
-- Choose the smallest suitable quantum system and give an explicit state, operator, or Hamiltonian, followed by a calculation and measurable result.
-- Check normalization, Hermiticity, positivity, trace, eigenvalue ranges, units, and operator domains.
-- Offer candidate readings and confidence levels for ambiguous notation; request a clearer image when necessary.
-- Support Concise, Standard, and Deep answer modes.
-- Separate literature-backed facts, limited-search conclusions, and testable hypotheses.
+[Installation](#installation) · [Usage](#usage) · [Single qubit](#example-1-a-single-qubit) · [Quantum relative entropy](#example-2-quantum-relative-entropy)
 
 ## Installation
 
-The project has no runtime scripts or third-party dependencies. Codex only needs to discover the `skills/quantum-math2physics` directory:
+Download or clone this repository. Copy the entire [quantum-math2physics](skills/quantum-math2physics) directory to one of the locations below, keeping `SKILL.md` and `agents/openai.yaml` together. The skill has no runtime dependencies.
 
-1. Download or clone this repository.
-2. Copy the complete `skills/quantum-math2physics` directory into your Codex Skills directory, retaining `SKILL.md` and `agents/openai.yaml`.
-3. Reload the Codex session and invoke `$quantum-math2physics`.
+| Scope | Resulting directory |
+|---|---|
+| All your projects | `~/.agents/skills/quantum-math2physics/` |
+| One project | `<project-root>/.agents/skills/quantum-math2physics/` |
 
-If the current Codex workspace discovers repository-local `skills/` directories, you can use the skill directly from the repository root.
+Type `$quantum-math2physics` in Codex. If the skill list has not refreshed, restart Codex. See [Codex skill locations](https://developers.openai.com/codex/skills/).
 
 ## Usage
 
-Mention `$quantum-math2physics` and provide a concept, equation, or equation image. For example:
+Ask about quantum mechanics, quantum information, condensed matter or quantum field theory. Include prose, Unicode symbols, LaTeX or an equation image with context. The skill follows the language of your question unless you specify English or Chinese.
 
 ```text
-Use $quantum-math2physics to explain the Schmidt decomposition and give a computable example with two entangled qubits.
+Use $quantum-math2physics to explain the Schmidt decomposition and calculate a measurable correlation for two entangled qubits.
 ```
-
-You can also enter an equation directly:
 
 ```text
-Explain the mathematical properties and physical meaning of [x̂,p̂]=iℏ, then show a measurable result for a one-dimensional quantum harmonic oscillator.
+Use $quantum-math2physics in Deep mode to explain [x̂,p̂]=iℏ and derive the ground-state uncertainty product for a 1D harmonic oscillator.
 ```
 
-For an image, the skill first transcribes the equation to LaTeX. If a consequential glyph cannot be read reliably, it provides candidate transcriptions and requests a higher-resolution image or tight crop.
+| Depth | What to expect |
+|---|---|
+| Concise | Direct answer, key condition and a short calculation |
+| Standard (default) | Definitions, intuition, a property mapping table, a worked example and the limits of the inference |
+| Deep | Derivations, limiting cases, experimental constraints and self-check questions with answers |
 
-### Choose an answer depth
+For an ambiguous image, the skill transcribes the equation and flags symbols that could change the result. If a premise fails, it shows which check failed. For research gaps or proposed applications, it separates published results, search limitations and testable hypotheses.
 
-- **Concise**: the core concepts, key properties, and one compact calculation.
-- **Standard**: the default, adding a property-mapping table and measurable result.
-- **Deep**: derivations, experimental limits, literature-checked research gaps, possible applications, and self-check questions.
+## Example 1. A single qubit
 
-Specify the mode in your request, for example, “Answer concisely” or “Give a deep explanation with self-check questions.”
+**Question** — Does a probability of 0.8 for outcome 0 in the Z basis determine the state?
 
-## Input and output example
+**No.** A single-qubit density matrix has a real Bloch vector $\mathbf{r}=(r_x,r_y,r_z)$ of length at most one. Its components are the expectation values of the Pauli operators X, Y and Z.
 
-Input:
+```math
+\rho=\frac{1}{2}\left(I+r_x\sigma_x+r_y\sigma_y+r_z\sigma_z\right)
+```
 
-$$\rho=\frac{1}{2}\left(I+r_x\sigma_x+r_y\sigma_y+r_z\sigma_z\right)$$
-
-Example Standard answer:
-
-### Bloch representation → single-qubit state
-
-#### Core knowledge
-
-- Mathematical concept: expand a $2\times 2$ density matrix in the Pauli basis; a valid state requires $\lvert\mathbf{r}\rvert\le 1$.
-- Physical concept: $\mathbf{r}$ is the Bloch vector, and its components are expectation values of Pauli measurements.
-
-#### Mathematical-to-physical property mapping
-
-| Mathematical property | Mathematical meaning | Physical counterpart | Mapping level and conditions |
+| Property | Mathematical meaning | Physical consequence | Mapping and conditions |
 |---|---|---|---|
-| $\rho\succeq 0$ and $\mathrm{Tr}(\rho)=1$ | Positive semidefinite with unit trace | Valid quantum state and normalized probabilities | Exact/formal |
-| $\lvert\mathbf{r}\rvert=1$ | The density matrix has rank one | Pure state | Exact/formal, for a single qubit |
+| $\rho\succeq 0$ and $\mathrm{Tr}(\rho)=1$ | Positive semidefinite with unit trace | Valid density matrix | Exact/formal |
+| $\lVert\mathbf{r}\rVert=1$ | Rank one | Pure state | Exact/formal for a qubit |
+| $P_Z(0)=(1+r_z)/2$ | First diagonal entry in the computational basis | Probability of outcome 0 | Standard interpretation, ideal Z measurement |
 
-#### Concrete quantum-system example
+This fixes only $r_z=2P_Z(0)-1=0.6$. Both of these states fit the data.
 
-If tomography of a superconducting qubit gives $\mathbf{r}=(0,0,0.6)$, then:
-
-$$\rho=\operatorname{diag}(0.8,0.2)$$
-
-The probability of measuring $\lvert 0\rangle$ is therefore $0.8$.
-
-## Example 2: data processing for quantum relative entropy
-
-$$S(\rho\Vert\sigma)\ge\sum_i p_i\log\frac{p_i}{r_i}$$
-
-Quantum relative entropy is:
-
-$$S(\rho\Vert\sigma)=\operatorname{Tr}\!\left[\rho\left(\log\rho-\log\sigma\right)\right]$$
-
-For a POVM measurement $\{M_i\}$:
-
-$$M_i\ge 0,\qquad \sum_i M_i=I$$
-
-$$p_i=\operatorname{Tr}(M_i\rho),\qquad r_i=\operatorname{Tr}(M_i\sigma)$$
-
-The right-hand side is the classical KL divergence $D(p\Vert r)$. The inequality says that measurement cannot increase the distinguishability of two quantum states.
-
-Consider the single-qubit states:
-
-$$\rho=\lvert+\rangle\!\langle+\rvert=\frac{1}{2}\begin{pmatrix}1&1\\1&1\end{pmatrix},\qquad \sigma=\frac{I}{2}$$
-
-Using natural logarithms:
-
-$$S(\rho\Vert\sigma)=\log 2$$
-
-- A $Z$-basis measurement gives $p=r=(1/2,1/2)$, so $D(p\Vert r)=0$.
-- An $X$-basis measurement gives $p=(1,0)$ and $r=(1/2,1/2)$, so $D(p\Vert r)=\log 2$ and equality holds.
-
-> Formula-rendering note: every display equation in this README occupies one physical line, such as `$$E=mc^2$$`. If a Markdown renderer has no math extension enabled, a standalone equals sign inside a formula still cannot be mistaken for a Setext heading underline.
-
-## Tests and validation
-
-Repeatable English and Chinese semantic checks, including a formula-rendering regression case, are in `tests/eval_cases.md`. Validate the skill structure with the official `quick_validate.py`.
-
-## Project structure
-
-```text
-LICENSE
-README.md
-README_ZN.md
-skills/
-└── quantum-math2physics/
-    ├── SKILL.md
-    └── agents/
-        └── openai.yaml
-tests/
-└── eval_cases.md
+```math
+\rho_{\mathrm{mix}}=\begin{pmatrix}0.8 & 0 \\ 0 & 0.2\end{pmatrix}
+\qquad
+\lvert\psi\rangle=\sqrt{0.8}\,\lvert 0\rangle+\sqrt{0.2}\,\lvert 1\rangle
 ```
 
-## License
+**How can we distinguish them?** Repeat the preparation and measure X. The off-diagonal entries of the mixed state are both zero. Those of the pure state's density matrix are both 0.4. Their sum is $r_x$.
 
-This project is available under the MIT License. See `LICENSE`.
+```math
+P_X(+)=\frac{1+r_x}{2}
+```
+
+| Candidate | Outcome 0 in Z | Outcome + in X |
+|---|---|---|
+| Mixed state above | 80% | 50% |
+| Pure state above | 80% | 90% |
+
+Repeated measurements can distinguish these two candidates statistically. Reconstructing an arbitrary unknown qubit generally requires Y statistics as well.
+
+## Example 2. Quantum relative entropy
+
+**How can a choice of measurement erase all evidence of a difference between two states?** Consider a pure state and the maximally mixed state.
+
+```math
+\rho=\lvert+\rangle\langle+\rvert
+=\frac{1}{2}\begin{pmatrix}1 & 1 \\ 1 & 1\end{pmatrix}
+\qquad
+\sigma=\frac{I}{2}
+```
+
+Here $\lvert+\rangle=(\lvert0\rangle+\lvert1\rangle)/\sqrt{2}$. We use natural logarithms. In finite dimensions, when $\mathrm{supp}(\rho)\subseteq\mathrm{supp}(\sigma)$, the quantum relative entropy is
+
+```math
+S(\rho\Vert\sigma)=\mathrm{Tr}\left[\rho\left(\ln\rho-\ln\sigma\right)\right]
+```
+
+Evaluate logarithms on the respective supports and take $0\ln 0=0$. If the support condition fails, the relative entropy is infinite. Here $\rho$ is pure and $\ln\sigma=-(\ln 2)I$, so $S(\rho\Vert\sigma)=\ln 2$. Reversing the states gives positive infinity.
+
+Apply the same measurement to both states. With POVM effects $M_i$, the two outcome distributions have probabilities $p_i$ and $q_i$.
+
+```math
+M_i\succeq 0,\qquad \sum_i M_i=I
+```
+
+```math
+p_i=\mathrm{Tr}(M_i\rho),\qquad q_i=\mathrm{Tr}(M_i\sigma)
+```
+
+The data-processing inequality bounds the classical KL divergence after measurement.
+
+```math
+D(p\Vert q)=\sum_{i:p_i>0}p_i\ln\frac{p_i}{q_i}\le S(\rho\Vert\sigma)
+```
+
+| Basis and outcome order | Pure state | Maximally mixed state | KL divergence |
+|---|---|---|---|
+| Z (0, 1) | $(1/2,1/2)$ | $(1/2,1/2)$ | $0$ |
+| X (+, −) | $(1,0)$ | $(1/2,1/2)$ | $\ln 2$ |
+
+Measuring Z reads out the identical diagonal entries. Measuring X gives + with certainty for the pure state and either sign with equal probability for the maximally mixed state, saturating the bound. See [Mark M. Wilde, Lecture 19, Definition 2 and Theorem 4](https://markwilde.com/teaching/2015-fall-qit/lectures/lecture-19.pdf).
+
+## Validation and license
+
+[Skill instructions](skills/quantum-math2physics/SKILL.md) · [Bilingual evaluations and GitHub rendering checks](tests/eval_cases.md) · [MIT License](LICENSE)
